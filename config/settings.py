@@ -18,7 +18,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ---------------------------
 # SECURITY
 # ---------------------------
-SECRET_KEY = 'django-insecure-d#!qqezn707irv*t*f^i@o&8$oc^!5m-enk*=dt6=%ap7!zz$)'
+import os
+
+SECRET_KEY = os.environ.get('SECRET_KEY', 'unsafe-secret-key')
+
 DEBUG = True
 ALLOWED_HOSTS = ['*']
 
