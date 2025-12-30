@@ -1,0 +1,193 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POPOmaps</title>
+
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="{% static 'banos/css/style.css' %}" />
+    <style>
+      /* Estilos para el spinner de carga */
+      .spinner-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(255, 255, 255, 0.9);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        transition: opacity 5s ease-out; /* Cambiado de 50s a 5s */
+      }
+
+      .spinner-container {
+        text-align: center;
+      }
+
+      .spinner-video {
+        width: 120px;
+        height: 120px;
+      }
+
+      .spinner-text {
+        margin-top: 15px;
+        font-size: 16px;
+        color: #333;
+        font-weight: 500;
+      }
+
+      .logo-header {
+        height: 150%;
+        width: auto;
+        vertical-align: middle;
+        margin-right: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Spinner de carga -->
+    <div id="spinner" class="spinner-overlay">
+      <div class="spinner-container">
+        <video autoplay loop muted playsinline class="spinner-video">
+          <source src="{% static 'banos/img/spinner.mp4' %}" type="video/mp4" />
+        </video>
+        <div class="spinner-text">Cargando POPOmaps...</div>
+      </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <img
+        src="{% static 'banos/img/logo.png' %}"
+        alt="POPOmaps Logo"
+        class="logo-header"
+      />
+    </header>
+
+    <!-- MAPA -->
+    <div id="map"></div>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <span>
+        <img
+          src="{% static 'banos/img/logo.png' %}"
+          class="footer-logo"
+          style="
+            height: 150px;
+            width: auto;
+            vertical-align: middle;
+            margin-right: 10px;
+            padding: 25px 0;
+          "
+        />
+        © 2025
+      </span>
+
+      <!-- Botón flotante grande y claro -->
+      <button
+        class="btn-flotante-grande"
+        onclick="abrirPanelAgregar()"
+        title="Registrar baño"
+      >
+        <i class="fa-solid fa-toilet"></i> Registrar baño
+      </button>
+    </footer>
+
+    <!-- PANEL REGISTRAR BAÑO -->
+    <div id="sheet" class="sheet hidden">
+      <div class="sheet-handle"></div>
+      <div class="sheet-content">
+        <h3>Registrar baño</h3>
+        <div class="form-group">
+          <label for="nombre">Nombre</label>
+          <input
+            type="text"
+            id="nombre"
+            placeholder="Nombre del lugar (ej: Baño Central)"
+          />
+        </div>
+        <div class="form-group">
+          <label for="direccion">Dirección</label>
+          <input
+            type="text"
+            id="direccion"
+            placeholder="Dirección (opcional)"
+          />
+        </div>
+        <div class="form-group">
+          <label for="precio">Precio</label>
+          <input type="number" id="precio" placeholder="Ej: 500" min="0" />
+        </div>
+        <div class="form-group">
+          <label for="limpieza">Limpieza</label>
+          <select id="limpieza">
+            <option value="">Selecciona</option>
+            <option value="1">⭐ Muy sucio</option>
+            <option value="2">⭐⭐ Sucio</option>
+            <option value="3">⭐⭐⭐ Aceptable</option>
+            <option value="4">⭐⭐⭐⭐ Limpio</option>
+            <option value="5">⭐⭐⭐⭐⭐ Impecable</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label><input type="checkbox" id="accesible" /> Accesible ♿</label>
+        </div>
+        <div class="form-group">
+          <label for="comentario">Comentario</label>
+          <textarea
+            id="comentario"
+            placeholder="Ej: Baño amplio, buen papel..."
+          ></textarea>
+        </div>
+        <div class="form-group">
+          <div id="ubicacion-info" class="ubicacion-info">
+            Ubicación: <span id="ubicacion-coords">No seleccionada</span>
+          </div>
+          <div id="ubicacion-status" style="margin-top: 8px"></div>
+          <!-- ubicación se muestra arriba; selección disponible desde el mapa o 'Mi ubicación' -->
+        </div>
+        <div class="form-group">
+          <label for="horario">Horario</label>
+          <input
+            type="text"
+            id="horario"
+            placeholder="Ej: 09:00 - 18:00 (opcional)"
+          />
+        </div>
+        <div class="sheet-buttons">
+          <button class="save" onclick="guardarBano()">Guardar</button>
+          <button class="cancel" onclick="cancelarBano()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{% static 'banos/js/mapa.js' %}"></script>
+    <script>
+      // Ocultar el spinner cuando la página termine de cargar
+      window.addEventListener("load", function () {
+        setTimeout(function () {
+          var spinner = document.getElementById("spinner");
+          if (spinner) {
+            spinner.style.opacity = "0";
+            setTimeout(function () {
+              spinner.style.display = "none";
+            }, 500);
+          }
+        }, 500); // Pequeña pausa para asegurar que todo cargue
+      });
+    </script>
+  </body>
+</html>

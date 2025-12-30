@@ -1,0 +1,651 @@
+/* ===== VARIABLES Y RESET ===== */
+:root {
+    --primary: #00c2a8;
+    --primary-dark: #009e8a;
+    --primary-light: #e0f7f5;
+    --dark: #0f172a;
+    --light: #f8fafc;
+    --gray-light: #e2e8f0;
+    --gray: #94a3b8;
+    --gray-dark: #475569;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --success: #10b981;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.12);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-xl: 30px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    height: 100%;
+    width: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    background: var(--light);
+    color: var(--dark);
+    overflow: hidden;
+    touch-action: manipulation;
+}
+
+/* ===== HEADER - IGUAL EN MÓVIL Y PC ===== */
+.app-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: linear-gradient(135deg, var(--light) 0%, #00c2a8 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 1000;
+    box-shadow: var(--shadow-md);
+    user-select: none;
+}
+
+.app-header span {
+    font-size: 1.2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: -0.3px;
+}
+
+.app-header::before {
+   
+    font-size: 1.6rem;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
+
+/* ===== MAPA - IGUAL EN MÓVIL Y PC ===== */
+#map {
+    position: absolute;
+    top: 60px;
+    bottom: 50px;
+    left: 0;
+    right: 0;
+    border: none;
+    z-index: 1;
+    touch-action: pan-x pan-y pinch-zoom;
+}
+
+.leaflet-container {
+    background: #e8f4f3 !important;
+}
+
+/* ===== FOOTER - IGUAL EN MÓVIL Y PC ===== */
+.app-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 50px;
+    background: linear-gradient(135deg, var(--light) 0%, #00c2a8 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    font-size: 0.9rem;
+    padding: 0 16px;
+    text-align: center;
+    user-select: none;
+}
+
+/* ===== BOTÓN FLOTANTE - IGUAL EN MÓVIL Y PC ===== */
+.btn-flotante-grande {
+    position: fixed;
+    bottom: 70px;
+    right: 20px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    border: none;
+    border-radius: var(--radius-xl);
+    padding: 14px 24px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-lg);
+    cursor: pointer;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    letter-spacing: 0.3px;
+    min-width: 220px;
+    justify-content: center;
+    white-space: nowrap;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+.btn-flotante-grande:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0, 194, 168, 0.4);
+    background: linear-gradient(135deg, var(--primary-dark) 0%, #008b7a 100%);
+}
+
+.btn-flotante-grande:active {
+    transform: translateY(-1px);
+}
+
+.btn-flotante-grande i {
+    font-size: 1.3rem;
+}
+
+/* ===== PANEL / SHEET - MISMOS ESTILOS PARA MÓVIL Y PC ===== */
+.sheet {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 85vh;
+    max-height: 85vh;
+    background: white;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    z-index: 3000;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    visibility: hidden;
+}
+
+.sheet.active {
+    transform: translateY(0);
+    visibility: visible;
+}
+
+.sheet.hidden {
+    display: none !important;
+}
+
+.sheet-handle {
+    width: 60px;
+    height: 6px;
+    background: var(--gray-light);
+    border-radius: var(--radius-sm);
+    margin: 16px auto;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    user-select: none;
+}
+
+.sheet-handle:hover {
+    background: var(--primary);
+}
+
+.sheet-content {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+.sheet-content h3 {
+    color: var(--dark);
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+    text-align: center;
+    position: relative;
+    padding-bottom: 12px;
+    user-select: none;
+}
+
+.sheet-content h3::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(to right, var(--primary) 0%, var(--primary-light) 100%);
+    border-radius: 3px;
+}
+
+/* ===== OVERLAY - IGUAL EN MÓVIL Y PC ===== */
+.sheet-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 2999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+    backdrop-filter: blur(2px);
+}
+
+.sheet-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* ===== FIX PARA POPUPS DEL MAPA ===== */
+.leaflet-popup {
+    z-index: 2001 !important;
+}
+
+.leaflet-popup-content-wrapper {
+    border-radius: var(--radius-md) !important;
+    box-shadow: var(--shadow-lg) !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+.leaflet-popup-content {
+    font-family: inherit !important;
+    padding: 16px !important;
+    min-width: 220px !important;
+    max-width: 280px !important;
+    margin: 0 !important;
+}
+
+.leaflet-popup-content h3 {
+    color: var(--primary) !important;
+    margin-bottom: 8px !important;
+    font-size: 1.1rem !important;
+    font-weight: 700 !important;
+}
+
+.leaflet-popup-tip-container {
+    z-index: 2002 !important;
+}
+
+/* ===== FORMULARIO - IGUAL EN MÓVIL Y PC ===== */
+.form-group {
+    margin-bottom: 16px;
+    animation: fadeInUp 0.5s ease forwards;
+    opacity: 0;
+}
+
+.form-group:nth-child(1) { animation-delay: 0.1s; }
+.form-group:nth-child(2) { animation-delay: 0.2s; }
+.form-group:nth-child(3) { animation-delay: 0.3s; }
+.form-group:nth-child(4) { animation-delay: 0.4s; }
+.form-group:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: var(--gray-dark);
+    font-size: 0.9rem;
+    user-select: none;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid var(--gray-light);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all 0.3s;
+    background: white;
+    -webkit-appearance: none;
+    touch-action: manipulation;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 194, 168, 0.1);
+}
+
+.form-group input[type="checkbox"] {
+    width: auto;
+    margin-right: 8px;
+    transform: scale(1.2);
+}
+
+.form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Select personalizado */
+#limpieza {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2300c2a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 18px;
+    padding-right: 45px;
+}
+
+/* Ubicación info */
+.ubicacion-info {
+    background: linear-gradient(135deg, var(--primary-light) 0%, #e0f2fe 100%);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    border-left: 4px solid var(--primary);
+    margin-top: 6px;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+#ubicacion-coords {
+    font-family: 'Courier New', monospace;
+    background: white;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    margin-left: 6px;
+    border: 1px solid var(--gray-light);
+    font-weight: 600;
+    color: var(--primary-dark);
+    font-size: 0.85rem;
+    word-break: break-all;
+}
+
+/* ===== BOTONES DEL FORMULARIO - IGUAL EN MÓVIL Y PC ===== */
+.sheet-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 2px solid var(--gray-light);
+    position: sticky;
+    bottom: 0;
+    background: white;
+    padding-bottom: 20px;
+    z-index: 10;
+}
+
+.sheet-buttons .save,
+.sheet-buttons .cancel {
+    width: 100%;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    touch-action: manipulation;
+    user-select: none;
+}
+
+.sheet-buttons .save {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    box-shadow: var(--shadow-sm);
+}
+
+.sheet-buttons .save:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.sheet-buttons .save:active {
+    transform: translateY(0);
+}
+
+.sheet-buttons .cancel {
+    background: white;
+    color: var(--gray-dark);
+    border: 2px solid var(--gray-light);
+}
+
+.sheet-buttons .cancel:hover {
+    background: var(--gray-light);
+    color: var(--dark);
+    border-color: var(--gray);
+}
+
+/* ===== AHORA SOLO CAMBIOS MINIMOS PARA PC (NO DISEÑO DIFERENTE) ===== */
+@media (min-width: 768px) {
+    /* Solo ajustes de tamaño, no de diseño */
+    .app-header {
+        height: 70px;
+        padding: 0 24px;
+    }
+    
+    .app-header span {
+        font-size: 1.5rem;
+    }
+    
+    #map {
+        top: 70px;
+        bottom: 60px;
+    }
+    
+    .app-footer {
+        height: 60px;
+        font-size: 1rem;
+        padding: 0 24px;
+    }
+    
+    /* Sheet centrado pero con mismo estilo */
+    .sheet {
+        width: 600px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100%);
+        max-height: 80vh;
+        border-radius: var(--radius-lg);
+    }
+    
+    .sheet.active {
+        transform: translateX(-50%) translateY(0);
+        bottom: 50px; /* Deja espacio del footer */
+    }
+    
+    .sheet-handle {
+        display: none; /* En PC no necesitamos el handle */
+    }
+    
+    .btn-flotante-grande {
+        right: 30px;
+        bottom: 90px;
+        padding: 16px 28px;
+        font-size: 1.2rem;
+        min-width: 250px;
+    }
+    
+    .sheet-content {
+        padding: 28px 32px;
+    }
+    
+    .sheet-content h3 {
+        font-size: 1.5rem;
+    }
+    
+    /* Botones en fila en PC */
+    .sheet-buttons {
+        flex-direction: row;
+    }
+    
+    .sheet-buttons .save,
+    .sheet-buttons .cancel {
+        flex: 1;
+        padding: 18px;
+        font-size: 1.1rem;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 16px;
+    }
+}
+
+/* ===== PARA TABLETS ===== */
+@media (min-width: 481px) and (max-width: 767px) {
+    .btn-flotante-grande {
+        min-width: 250px;
+    }
+    
+    .sheet-content {
+        padding: 24px;
+    }
+    
+    .sheet-content h3 {
+        font-size: 1.5rem;
+    }
+}
+
+/* ===== PARA MÓVILES MUY PEQUEÑOS ===== */
+@media (max-width: 360px) {
+    .btn-flotante-grande {
+        min-width: 200px;
+        padding: 12px 16px;
+        font-size: 1rem;
+        right: 10px;
+        bottom: 65px;
+    }
+    
+    .sheet-content {
+        padding: 16px;
+    }
+    
+    .sheet-content h3 {
+        font-size: 1.3rem;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 12px;
+    }
+    
+    .app-header {
+        padding: 0 12px;
+    }
+}
+
+/* ===== SCROLLBAR PERSONALIZADA ===== */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--gray-light);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-dark);
+}
+
+/* ===== UTILIDADES ===== */
+.hidden {
+    display: none !important;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ===== BLOQUEAR SCROLL DEL BODY ===== */
+.body-no-scroll {
+    overflow: hidden !important;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+}
+
+/* ===== FIX PARA DISPOSITIVOS CON NOTCH ===== */
+@supports (padding-top: env(safe-area-inset-top)) {
+    .app-header {
+        padding-top: env(safe-area-inset-top);
+        height: calc(60px + env(safe-area-inset-top));
+    }
+    
+    #map {
+        top: calc(60px + env(safe-area-inset-top));
+    }
+    
+    .app-footer {
+        padding-bottom: env(safe-area-inset-bottom);
+        height: calc(50px + env(safe-area-inset-bottom));
+    }
+    
+    .sheet-content {
+        padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+    
+    .sheet-buttons {
+        padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+    
+    @media (min-width: 768px) {
+        .app-header {
+            height: calc(70px + env(safe-area-inset-top));
+        }
+        
+        .app-footer {
+            height: calc(60px + env(safe-area-inset-bottom));
+        }
+    }
+}
+
+/* ===== PREVENIR ZOOM EN INPUTS (iOS) ===== */
+@media (max-width: 767px) {
+    input[type="text"],
+    input[type="number"],
+    input[type="search"],
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}

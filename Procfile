@@ -1,0 +1,1 @@
+web: gunicorn popomaps_backend.wsgi
